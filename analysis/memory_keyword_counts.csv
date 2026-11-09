@@ -1,0 +1,7 @@
+repo,period,bug_issues,leak/usage,out_of_memory,segfault/abort,rust_panic,any_memory,pct_memory
+Qiskit/qiskit,pre_rust,737,5,1,1,1,6,0.8
+Qiskit/qiskit,early_rust,650,3,3,2,3,6,0.9
+Qiskit/qiskit,rust_heavy,508,5,0,6,24,9,1.8
+quantumlib/Cirq,pre_rust,195,0,0,2,0,2,1.0
+quantumlib/Cirq,early_rust,165,1,3,2,0,6,3.6
+quantumlib/Cirq,rust_heavy,116,0,0,0,0,0,0.0

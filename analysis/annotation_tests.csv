@@ -1,0 +1,17 @@
+labels,measure,comparison,pre_rust,other,fisher_p
+Demitri,rust_involved (rust or mixed),pre_rust vs early_rust,0/15,0/15,1.0
+Demitri,rust_involved (rust or mixed),pre_rust vs rust_heavy,0/15,7/15,0.0063
+Demitri,crash,pre_rust vs early_rust,1/15,3/15,0.5977
+Demitri,crash,pre_rust vs rust_heavy,1/15,4/15,0.3295
+Demitri,wrong_behavior,pre_rust vs early_rust,9/15,3/15,0.0604
+Demitri,wrong_behavior,pre_rust vs rust_heavy,9/15,7/15,0.7152
+Demitri,not_a_bug,pre_rust vs early_rust,1/15,5/15,0.1686
+Demitri,not_a_bug,pre_rust vs rust_heavy,1/15,2/15,1.0
+Verified,rust_involved (rust or mixed),pre_rust vs early_rust,0/15,0/15,1.0
+Verified,rust_involved (rust or mixed),pre_rust vs rust_heavy,0/15,7/15,0.0063
+Verified,crash,pre_rust vs early_rust,1/15,3/15,0.5977
+Verified,crash,pre_rust vs rust_heavy,1/15,4/15,0.3295
+Verified,wrong_behavior,pre_rust vs early_rust,8/15,3/15,0.1281
+Verified,wrong_behavior,pre_rust vs rust_heavy,8/15,6/15,0.7152
+Verified,not_a_bug,pre_rust vs early_rust,2/15,4/15,0.6513
+Verified,not_a_bug,pre_rust vs rust_heavy,2/15,2/15,1.0

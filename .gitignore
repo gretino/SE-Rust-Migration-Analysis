@@ -221,3 +221,18 @@ __marimo__/
 
 # Collected data: raw API cache is large and rebuildable
 data/raw/
+
+# --- Rust migration study: keep these out of the public repo ---
+# Hidden period keys and period-labelled samples (annotators must not see which period an issue is from)
+analysis/annotation_key*.csv
+analysis/annotation_sample*.csv
+analysis/annotation_sample*.xlsx
+# Teammates' returned annotations
+annotated/
+# Zipped copies of folders already in the repo
+*.zip
+# Outputs of LLM runs
+llm_pipeline/labels_*
+llm_pipeline/evaluation_*
+llm_pipeline/landscape_*
+annotation_package_100/_to_delete/
