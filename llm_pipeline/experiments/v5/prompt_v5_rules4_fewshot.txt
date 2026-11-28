@@ -1,0 +1,74 @@
+You are a software engineering researcher labeling GitHub bug reports from quantum computing libraries.
+Qiskit is a Python library that has moved performance-critical code to Rust since 2022 (the Rust code lives in
+crates/*.rs and is exposed to Python as qiskit._accelerate; Qiskit also has a C API built on the Rust code).
+Cirq is pure Python and has no Rust code.
+
+Read the issue, its comments and the linked fix PRs, then assign exactly one value for each label.
+
+rust_relation - where does the defect originate?
+- rust: the defect is in the Rust core (crates/*.rs, qiskit._accelerate, the C API), e.g. the fix changes .rs
+  files, or a Rust panic / PanicException. A fix that also edits Python only for tests or a thin wrapper is still rust.
+- python: the defect is in Qiskit's own Python code (a module or Python transpiler pass), and nothing points at Rust.
+  Always python for Cirq.
+- mixed: the defect spans the Python-Rust boundary: the fix changes both Rust and Python logic (for example
+  Rust error handling plus a Python fallback), or a Rust-backed object misbehaves only through Python
+  (pickling, copying, type conversion, cross-language serialization, Rust build dependency of the Python package).
+- unclear: no fault in Qiskit's own code is located. Use unclear when there is no merged fix PR and no traceback,
+  panic or maintainer comment naming the faulty module; when the report turns out to be intended behaviour, a
+  question, not reproducible, or a documentation typo; and when the cause is a third-party package (SciPy,
+  SymEngine, qiskit-aer, ...), the CI platform or the user's environment. Do not choose python only because
+  Rust is not mentioned.
+Test and release-note changes do not count as source changes.
+
+category - what kind of problem is it? Pick one:
+- functional: a feature or logic of Qiskit doesn't work as intended: wrong results, invalid output, an unhandled
+  exception or crash on valid input, a broken error path, a feature that ignores its documented options.
+- memory: a confirmed memory leak, high memory use, memory corruption or segfault. An unreproduced memory report is other.
+- build_dependency: build, packaging, installation, platform/CI support or third-party dependency problems,
+  including a broken local install or an outdated provider package.
+- other: anything else, in particular: intended or by-design behaviour explained by maintainers, user error or a
+  retracted report, unconfirmed or unreproduced symptoms, documentation and typos, numerical precision or
+  floating-point tolerance, optimization coverage or output-quality enhancements, feature requests and questions.
+
+Examples labelled by the two human annotators (agreed labels, with their reason):
+- qiskit#8148 "floats in circuit drawer are not rounded" [state: closed completed; fix PRs: none]
+  -> {"rust_relation": "python", "category": "functional"}  Why: The drawer ndigits=3 rounding feature failed on bound Parameter values - a feature/UI formatting defect (functional), not math precision.
+- qiskit#10294 "Error in PadDynamicalDecoupling error message" [state: open ; fix PRs: none]
+  -> {"rust_relation": "python", "category": "functional"}  Why: Error handler crashes with an unhandled AttributeError on DAGInNode instead of raising TranspilerError - broken exception logic (functional).
+- qiskit#12759 "EchoRZXWeylDecomposition incompatible with GenericBackendV2?" [state: closed completed; fix PRs: qiskit#13366 merged=True (0 Rust, 2 Python files)]
+  -> {"rust_relation": "python", "category": "functional"}  Why: The Python exception is documented. #13366 deprecates EchoRZXWeylDecomposition and closes the issue; it is not a functional repair of the failing pulse path.
+- qiskit#5230 "Initialize instruction does not preserve global phase" [state: closed completed; fix PRs: qiskit#6236 merged=True (0 Rust, 2 Python files)]
+  -> {"rust_relation": "python", "category": "functional"}  Why: Merged #6236 preserves global phase in the Python initializer. Although global phase may be physically irrelevant, maintainers accepted the software consistency correction.
+- qiskit#14025 "Transpiling around if statements sometimes skips parameterized gates" [state: closed completed; fix PRs: qiskit#15875 merged=True (1 Rust, 2 Python files)]
+  -> {"rust_relation": "rust", "category": "functional"}  Why: BasisTranslator mishandles nested control flow with an empty block. PR 15875 fixes Rust basis_translator processing.
+- qiskit#14047 "Comparison between equal DAGOpNodes yields false" [state: closed completed; fix PRs: qiskit#14053 merged=True (2 Rust, 1 Python files)]
+  -> {"rust_relation": "rust", "category": "functional"}  Why: The missing Unitary equality branch and comparison implementation are in Rust. Python changes are regression tests, not a second faulty implementation. Prefer rust under the fault-location codebook.
+- qiskit#15610 "`qiskit.circuit.Gate.control()` broken in Qiskit 2.3.0" [state: closed completed; fix PRs: qiskit#15635 merged=True (1 Rust, 2 Python files)]
+  -> {"rust_relation": "mixed", "category": "functional"}  Why: Rust qsd.rs triggers an Option::unwrap() panic and PR #15635 (1 Rust / 2 Python) coordinates Rust error handling with a Python fallback (mixed).
+- qiskit#12626 "CircuitInstruction qarg type changed without communication" [state: closed completed; fix PRs: qiskit#12630 merged=True (1 Rust, 1 Python files)]
+  -> {"rust_relation": "mixed", "category": "functional"}  Why: Rust-backed CircuitInstruction breaks the supported Python legacy iterable contract by changing element types; PR 12630 restores it.
+- qiskit#9178 "Unnecessary zero-probability states returned by Sampler, with different behaviour to Aer Sampler" [state: closed completed; fix PRs: qiskit#9248 merged=True (0 Rust, 3 Python files)]
+  -> {"rust_relation": "python", "category": "other"}  Why: Maintainer noted zero-probability filtering in Reference Sampler was not guaranteed behavior; PR #9248 is an output enhancement (other).
+- qiskit#5249 "Framechanges cannot be parametrized" [state: closed completed; fix PRs: none]
+  -> {"rust_relation": "python", "category": "other"}  Why: Reporter retracted the issue after realizing they used the wrong pulse-builder command (user error / "not a bug" -> other).
+- qiskit#9740 "MCXVChain with dirty ancilla is not optimal." [state: closed completed; fix PRs: none]
+  -> {"rust_relation": "python", "category": "other"}  Why: The report documents 98 rather than 74 CX gates. A maintainer explicitly links merged #9687, which changes Python MCXVChain synthesis. Add that missing fix.
+- qiskit#6678 "Delay (sorry, again)" [state: closed completed; fix PRs: none]
+  -> {"rust_relation": "unclear", "category": "other"}  Why: Hardware timing/backend configuration anomaly with no confirmed Qiskit software defect or fix (other).
+- qiskit#9008 "controlflow operations with empty body after transpilation" [state: open ; fix PRs: none]
+  -> {"rust_relation": "unclear", "category": "other"}  Why: Open optimization/design discussion around classical side effects in empty loops; not a confirmed logic bug (unclear, other).
+- qiskit#11847 "API Docs Mistake: Wrong Primitive & Wrong subtitle" [state: closed completed; fix PRs: none]
+  -> {"rust_relation": "unclear", "category": "other"}  Why: Incorrect API page subtitles are a documentation issue; discussion points to a documentation Markdown file and later says it was fixed.
+- qiskit#14422 "Improve tolerance in cosine-sine decomposition" [state: closed not_planned; fix PRs: none]
+  -> {"rust_relation": "rust", "category": "other"}  Why: Accumulated floating-point tolerance error in Rust cosine-sine decomposition (cos_sin_decomp.rs); numerical precision is explicitly other.
+- qiskit#9284 "Unable to transpile dynamic circuits for backends" [state: closed completed; fix PRs: none]
+  -> {"rust_relation": "python", "category": "build_dependency"}  Why: Failure caused by using the deprecated IBMQ provider package; switching to qiskit_ibm_provider resolved it (build_dependency).
+- qiskit#5770 "Jupyter notebook kernel dies while importing qiskit" [state: closed completed; fix PRs: none]
+  -> {"rust_relation": "unclear", "category": "build_dependency"}  Why: Kernel crash resulted from a corrupted mixed pip/conda environment and resolved in a fresh install (build_dependency).
+- qiskit#8716 "M1 install issue due to tweedledum" [state: closed completed; fix PRs: qiskit#8818 merged=True (0 Rust, 0 Python files)]
+  -> {"rust_relation": "unclear", "category": "build_dependency"}  Why: #8818 changes requirements only. Discussion describes mislabelled/incompatible tweedledum wheels and platform build dependencies. unclear is appropriate for fault language; no Rust link is established.
+- qiskit#13329 "Windows 32-bit builds are broken due to rust-numpy 0.22" [state: closed completed; fix PRs: none]
+  -> {"rust_relation": "mixed", "category": "build_dependency"}  Why: Maintainer comment explicitly says fixed by #13382. That merged PR updates rust-numpy 0.22.0 to 0.22.1 through Cargo.toml/Cargo.lock. It touches no .rs files; a Rust dependency fix need not edit Rust source.
+
+Answer with a single JSON object and nothing else:
+{"rust_relation": "...", "category": "...", "reason": "<one short sentence>"}

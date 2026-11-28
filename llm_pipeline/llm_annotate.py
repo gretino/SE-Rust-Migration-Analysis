@@ -19,7 +19,7 @@ import urllib.request
 
 LABELS = {
     "rust_relation": ["rust", "python", "mixed", "unclear"],
-    "category": ["functional", "memory", "build_dependency", "other"],
+    "category": ["wrong_behavior", "crash", "performance", "memory", "documentation", "environment", "not_a_bug"],
 }
 
 SYSTEM_PROMPT = """You are a software engineering researcher labeling GitHub bug reports from quantum computing libraries.
@@ -37,11 +37,15 @@ rust_relation - where does the fault live?
 - unclear: can't tell (no fix and no evidence).
 Changes to tests or release notes do not count as Python source.
 
-category - what kind of problem is it?
-- functional: a feature or logic doesn't work as intended.
-- memory: memory leak, high memory use, memory corruption or segfault.
-- build_dependency: build, packaging, platform or third-party dependency problem.
-- other: anything else (docs, numerical precision, concurrency, not a bug).
+category - what kind of problem is it? Pick the one that fits best:
+- wrong_behavior: runs but does the wrong thing: incorrect results, invalid transpiler or circuit output,
+  logic that contradicts the spec or documentation.
+- crash: errors out or crashes: an unhandled exception or traceback, a Rust panic, a segfault, a process failure.
+- performance: too slow, poor scaling, or non-optimal output (e.g. more gates than needed).
+- memory: memory leak, uncollected references, or excessive RAM use.
+- documentation: docstrings, API docs, examples or messages are wrong or missing.
+- environment: install, build, compilation, packaging, third-party dependency, operating-system/platform or CI problem.
+- not_a_bug: feature request, question, user misunderstanding, intended behavior, or not reproducible.
 
 Answer with a single JSON object and nothing else:
 {"rust_relation": "...", "category": "...", "reason": "<one short sentence>"}"""

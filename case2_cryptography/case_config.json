@@ -1,0 +1,25 @@
+{
+  "cutoff": "2026-10-23T23:59:59Z",
+  "raw_dir": "data/raw",
+  "out_dir": "data/processed",
+  "llm_dir": "llm_pipeline",
+  "window_years": 2,
+  "mature_start": "2023-09-29T00:00:00Z",
+  "sensitivity_cutoffs": {
+    "3.4": "2021-02-07T00:00:00Z"
+  },
+  "known_bots": ["mergify", "dependabot", "dependabot-preview", "github-actions", "codecov", "coveralls", "claassistant", "pre-commit-ci", "renovate", "pyca-bot", "pyca-boringbot"],
+  "repos": {
+    "pyca/cryptography": {
+      "key": "cryptography",
+      "rust_start": "2021-09-29T00:00:00Z",
+      "bug_labels": ["bugs"],
+      "bug_definition": {
+        "use_labels": true,
+        "use_merged_fix_pr": true,
+        "title_regex": "\\b(bug|bugs|crash|crashes|crashed|crashing|segfault|segfaults|error|errors|fail|fails|failed|failing|failure|failures|broken|regression)\\b"
+      },
+      "cross_repos": []
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "cutoff": "2026-10-23T23:59:59Z",
+  "raw_dir": "data/raw",
+  "out_dir": "data/processed",
+  "llm_dir": "llm_pipeline",
+  "window_years": 2,
+  "mature_start": "2024-06-30T16:30:12Z",
+  "known_bots": ["mergify", "dependabot", "github-actions", "codecov", "coveralls", "claassistant", "pre-commit-ci", "renovate"],
+  "repos": {
+    "pydantic/pydantic": {
+      "key": "pydantic",
+      "rust_start": "2023-06-30T16:30:12Z",
+      "bug_labels": ["bug V1", "bug V2"],
+      "old_line_only_labels": ["bug V1"],
+      "cross_repos": ["pydantic/pydantic-core"]
+    }
+  }
+}
