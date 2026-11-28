@@ -1,14 +1,17 @@
 """Join the returned annotations with the hidden period key and compare label distributions.
-Input: annotated/Annotation Verification_ALAA/annotation_verification.xlsx, analysis/annotation_key.csv
+Input: the round-1 verification workbook (path in ROUND1_SHEET), analysis/annotation_key.csv
+       Its first annotator's columns are '<ANNOTATOR_A_PREFIX> language' and '<ANNOTATOR_A_PREFIX> bug type'.
 Output: analysis/annotation_by_period.csv, analysis/annotation_tests.csv
 Usage:  python scripts/analyze_annotations.py
 """
 import math
+import os
 import pandas as pd
 
-SRC = "annotated/Annotation Verification_ALAA/annotation_verification.xlsx"
+SRC = os.environ.get("ROUND1_SHEET", "annotated/round1_verification.xlsx")
+A = os.environ.get("ANNOTATOR_A_PREFIX", "Annotator A")
 GROUPS = ["pre_rust", "early_rust", "rust_heavy"]
-LABEL_SETS = {"Demitri": ("Demitri language", "Demitri bug type"),
+LABEL_SETS = {"AnnotatorA": (f"{A} language", f"{A} bug type"),
               "Verified": ("Proposed language", "Proposed bug type")}
 
 

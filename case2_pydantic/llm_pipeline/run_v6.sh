@@ -2,9 +2,11 @@
 # Pydantic zero-shot run: prompt v6 (4-class) with thinking on all 2,374 issues. Same model and server as the v5 Qiskit run.
 # Queue through gpuq only, after the user's go-ahead.
 set -u
-cd /home/qfbqt/repo/SE-Rust-Migration-Analysis/case2_pydantic/llm_pipeline
-export HF_HOME=/home/qfbqt/8TB/hfcache HF_HUB_OFFLINE=1 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH
-PY=/home/qfbqt/miniconda3/envs/general-fixed/bin; PORT=8781
+cd "$(dirname "$(readlink -f "$0")")"
+# Machine-specific settings come from the environment (see README "Running the LLM jobs").
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}" HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda}"; export PATH="$CUDA_HOME/bin:$PATH"
+PY="${PY_BIN:-$(dirname "$(command -v python3)")}"; PORT="${PORT:-8781}"
 $PY/python -c "import llm_annotate as m; open('prompt_v6_zeroshot.txt','w',encoding='utf-8').write(m.PROMPTS['v6_zeroshot'][0])" || exit 1
 $PY/vllm serve Qwen/Qwen3.5-9B --served-model-name qwen3.5-9b --port $PORT --max-model-len 16384 --gpu-memory-utilization 0.85 --limit-mm-per-prompt '{"image":0,"video":0}' > vllm_server_v6.log 2>&1 &
 SP=$!

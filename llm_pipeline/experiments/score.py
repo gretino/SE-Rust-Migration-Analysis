@@ -1,13 +1,16 @@
-"""Score each labels_<variant>.csv here against Dimitrios's 7-class annotations.
-  python score.py   (needs pandas + openpyxl)
+"""Score each labels_<variant>.csv here against the first annotator's 7-class annotations.
+  python score.py [annotation_sheet.xlsx]   (needs pandas + openpyxl)
+The sheet path can also be set with ANNOTATION_SHEET. Annotation files are not in the repository.
 Reports agreement and Cohen's kappa on all 100 issues and on round 2 only (the 55 issues not used as few-shot examples)."""
 import glob
 import json
 import os
+import sys
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHEET = os.path.join(HERE, "..", "..", "Qiskit_100_Issue_Annotations_Dimitrios.xlsx")
+SHEET = (sys.argv[1] if len(sys.argv) > 1 else
+         os.environ.get("ANNOTATION_SHEET", os.path.join(HERE, "..", "..", "annotations_annotator_A.xlsx")))
 
 
 def kappa(a, b):
@@ -30,7 +33,7 @@ for f in sorted(glob.glob(os.path.join(HERE, "labels_*.csv"))):
             r[c + "_agree"], r[c + "_kappa"] = kappa(x[c].astype(str), x[c + "_llm"].astype(str))
         rows.append(r)
     for c in ["category", "rust_relation"]:
-        ct = pd.crosstab(d[c], d[c + "_llm"], rownames=["Dimitrios"], colnames=[name])
+        ct = pd.crosstab(d[c], d[c + "_llm"], rownames=["annotator_A"], colnames=[name])
         ct.to_csv(os.path.join(HERE, f"confusion_{c}_{name}.csv"))
 out = pd.DataFrame(rows)
 out.to_csv(os.path.join(HERE, "scores.csv"), index=False)

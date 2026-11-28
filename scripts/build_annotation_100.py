@@ -21,7 +21,8 @@ from config import DATA, OUT, SEED, RUST_HEAVY_START, window
 
 PKG = "annotation_package_100"
 TARGET = {"pre_rust": 34, "early_rust": 33, "rust_heavy": 33}
-ROUND1 = "annotated/Annotation Verification_ALAA/annotation_verification.xlsx"
+# Path to the round-1 verification workbook (not in the repository).
+ROUND1 = os.environ.get("ROUND1_SHEET", "annotated/round1_verification.xlsx")
 # Round-1 rust_relation after the second annotator's check (the "Proposed" column of the verification workbook)
 ROUND1_COL = "Proposed language"
 
