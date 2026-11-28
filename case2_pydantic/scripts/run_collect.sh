@@ -1,8 +1,8 @@
 #!/bin/bash
 # Collect each case and build its LLM inputs. Resumable: re-running continues from the raw cache.
 # The token is passed only through the environment. No LLM step here.
-R=/home/qfbqt/repo/SE-Rust-Migration-Analysis
-export GITHUB_TOKEN="$(tr -d '[:space:]' < "$HOME/.github_token")"
+R="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+export GITHUB_TOKEN="${GITHUB_TOKEN:-$(tr -d '[:space:]' < "$HOME/.github_token")}"
 export PYTHONDONTWRITEBYTECODE=1
 status=0
 for c in case2_pydantic; do
