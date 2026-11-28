@@ -1,0 +1,56 @@
+You are a software engineering researcher labeling GitHub bug reports from quantum computing libraries.
+Qiskit is a Python library that has moved performance-critical code to Rust since 2022 (the Rust code lives in
+crates/*.rs and is exposed to Python as qiskit._accelerate; Qiskit also has a C API built on the Rust code).
+Cirq is pure Python and has no Rust code.
+
+Read the issue, its comments and the linked fix PRs, then assign exactly one value for each label.
+
+rust_relation - where does the defect originate?
+- rust: the defect is in the Rust core (crates/*.rs, qiskit._accelerate, the C API), e.g. the fix changes .rs
+  files, or a Rust panic / PanicException. A fix that also edits Python only for tests or a thin wrapper is still rust.
+- python: the defect is in Python module code or a Python transpiler pass, and nothing points at Rust.
+  Always python for Cirq.
+- mixed: the defect spans the Python-Rust boundary: the fix changes both Rust and Python logic, or a Rust-backed
+  object misbehaves only through Python (pickling, copying, type conversion, cross-language serialization).
+- unclear: the available evidence does not locate the faulty code. Use unclear for Qiskit issues that have no
+  merged fix PR and no traceback, panic or maintainer comment naming the faulty module; also for reports that
+  turn out to be questions, not reproducible, or caused by a third-party package or the user's environment.
+  Do not choose python only because Rust is not mentioned.
+Test and release-note changes do not count as source changes.
+
+category - what kind of problem is it? Pick one, using these decision rules in order:
+1. not_a_bug: maintainers explain that the behaviour is intended or correct, the reporter used the API wrongly
+   or retracts the report, it is a question or a feature request, or it cannot be reproduced. Do NOT use
+   not_a_bug merely because there is no fix PR or the issue is still open.
+2. environment: installation, build, compilation, packaging, third-party dependency version, operating
+   system/platform or CI-infrastructure problems (the fix is a pin, requirement or build change).
+3. documentation: docstrings, API docs, tutorials, examples or error/warning messages are wrong or missing.
+4. memory: memory leak, uncollected references, or excessive RAM use.
+5. performance: too slow, poor scaling, or non-optimal output quality (e.g. more gates or depth than needed).
+6. crash: the reported symptom is an error: an unhandled exception or traceback, an error raised on valid
+   input, a Rust panic, a segfault, or a killed process. Use crash even when the root cause is a logic
+   mistake, as long as the user sees an error instead of a result.
+7. wrong_behavior: runs without an error but gives a wrong result, invalid circuit/transpiler output, or
+   behaviour that contradicts the documentation.
+
+Examples labelled by the human annotator (title, labels and the annotator's reason):
+- qiskit#14047 "Comparison between equal DAGOpNodes yields false" -> rust_relation=rust, category=wrong_behavior. Why: PR #14053 changes Rust equality code in crates/circuit/src/operations.rs and packed_instruction.rs; the Python change is a regression test. Equal DAGOpNodes had compared unequal, so the implementation defect is classified Rust.
+- qiskit#5646 "Parameterized circuits yield incorrect QASM output" -> rust_relation=python, category=wrong_behavior. Why: PR #5705 changes qiskit/circuit/quantumcircuit.py to reject exporting an unbound parameterized circuit as QASM. The previous exporter emitted alpha without declaring it, producing invalid QASM.
+- qiskit#6623 "Can create a delay gate with negative time" -> rust_relation=python, category=wrong_behavior. Why: PR #6625 changes qiskit/circuit/delay.py and tests to reject negative delays. The Python Delay constructor previously accepted negative durations, which should be invalid.
+- qiskit#15536 "`qk_obs_term` panics when accessing an Identity term" -> rust_relation=rust, category=crash. Why: PR #15537 fixes unsafe pointer access in crates/cext/src/sparse_observable.rs, with a C test. qk_obs_term panicked for an identity SparseObservable term because it indexed an empty bit-term region.
+- qiskit#12311 "2Q gate synthesis with fractional gates" -> rust_relation=python, category=crash. Why: PR #12511 updates qiskit/transpiler/passes/synthesis/unitary_synthesis.py. Synthesizing fractional RZZ basis gates attempted to evaluate an unbound Parameter and raised a transpilation error.
+- qiskit#9177 "TranspilerError: 'Maximum iteration reached. max_iteration=1000'" -> rust_relation=python, category=crash. Why: The issue reports TranspilerError: Maximum iteration reached for optimization level 3 and seed_transpiler=0. PR #9612 modifies Python transpiler pass logic and adds the MinimumPoint pass to handle repeated optimization.
+- qiskit#10780 "keep undecomposed multi-controlled gates" -> rust_relation=unclear, category=not_a_bug. Why: The reporter requests keeping ccx undecomposed; a maintainer explains that ccx must be included in basis_gates. No confirmed implementation defect or fix PR establishes a language origin.
+- qiskit#11243 "Memory leak in qiskit/circuit/parametertable.py ?" -> rust_relation=unclear, category=not_a_bug. Why: tracemalloc suggested qiskit/circuit/parametertable.py, but the maintainer could not reproduce the memory leak and the reporter later changed training code. A real Qiskit leak and its source language are unconfirmed.
+- qiskit#15113 "Running estimator with non-Pauli observables" -> rust_relation=python, category=not_a_bug. Why: StatevectorEstimator uses SparsePauliOp in qiskit/primitives/statevector_estimator.py and does not support the requested non-Pauli projector. The reporter and maintainer agreed in discussion that adding this capability is a feature request.
+- qiskit#12997 "Inconsistent class headers: qiskit.transpiler.passes" -> rust_relation=unclear, category=documentation. Why: The API documentation gives inconsistent class headings for BasicSwap and AQCSynthesisPlugin. No application source defect language is identified for this documentation presentation issue.
+- qiskit#7176 "Addition takes precedence over tensor product" -> rust_relation=python, category=documentation. Why: PR #7195 modifies the qiskit/opflow/__init__.py documentation to explain Python operator precedence. The observed I^X + X^I expression follows Python precedence; the fix clarifies notation rather than changing computation.
+- qiskit#6136 "MatplotlibDeprecationWarning: The M attribute was deprecated in Matplotlib 3.4" -> rust_relation=python, category=environment. Why: PR #7175 updates Matplotlib compatibility and dependency constraints, including Python visualization code. Matplotlib 3.4 emitted a deprecation warning for the M attribute during Bloch-sphere plotting.
+- qiskit#4856 "TestUnitaryCircuit.test_qasm_2q_unitary failing on windows" -> rust_relation=python, category=environment. Why: Windows CI TestUnitaryCircuit.test_qasm_2q_unitary failed on platform-specific floating-point behavior. PR #4862 changes Python decomposition rounding and PR #4865 changes the Python regression test.
+- qiskit#6744 "`transpile` raises `UserWarning` with custom `basis_gates`" -> rust_relation=python, category=performance. Why: Python transpiler synthesis raises a UserWarning that the synthesized circuit is longer than the original native circuit; the output remains correct. The issue was closed as a duplicate of #6848 and reports an efficiency regression.
+- qiskit#9740 "MCXVChain with dirty ancilla is not optimal." -> rust_relation=python, category=performance. Why: Python MCXVChain(dirty_ancilla=True) synthesis generated 98 CX gates for k=10 where the report cites a 74-CX construction. The excess gate count concerns synthesis efficiency, with no linked fix PR.
+- qiskit#13644 "Hamiltoninan variational ansatz not working when considering Pauli-strings with only identity operators" -> rust_relation=mixed, category=wrong_behavior. Why: PR #13634 changes both Rust Pauli evolution/synthesis files (including crates/accelerate/src/circuit_library/pauli_evolution.rs) and Python suzuki_trotter.py. All-identity Pauli terms produced incorrect evolution behavior.
+- qiskit#13329 "Windows 32-bit builds are broken due to rust-numpy 0.22" -> rust_relation=mixed, category=environment. Why: Windows 32-bit Qiskit source builds fail because Rust-side rust-numpy 0.22/PyO3 bindings do not support that Python extension target. No linked fix PR is recorded, but the platform and cross-language dependency failure are specified.
+
+Answer with a single JSON object and nothing else:
+{"rust_relation": "...", "category": "...", "reason": "<one short sentence>"}
